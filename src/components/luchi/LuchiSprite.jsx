@@ -1,41 +1,50 @@
-import spriteSheet from '../../assets/luchi/luchi-sprites.png'
+// Cada pose de Luchi está recortada completa (con sus corazones, chispas y
+// globos de texto) en su propio archivo: src/assets/luchi/poses/pose-XX.webp.
+// Así ninguna pose se corta, sin importar su tamaño dentro de la hoja original.
+const assets = import.meta.glob('../../assets/luchi/poses/*.webp', {
+  eager: true,
+  import: 'default',
+})
 
-const SPRITE_SHEET = spriteSheet
+const assetFor = (name) => assets[`../../assets/luchi/poses/${name}.webp`]
 
-export const LUCHI_POSES = [
-  { x: 0, y: 0, width: 350, height: 945 },
-  { x: 350, y: 0, width: 255, height: 355 },
-  { x: 600, y: 0, width: 220, height: 355 },
-  { x: 820, y: 0, width: 220, height: 355 },
-  { x: 1035, y: 35, width: 195, height: 320 },
-  { x: 300, y: 350, width: 300, height: 305 },
-  { x: 595, y: 350, width: 225, height: 305 },
-  { x: 820, y: 350, width: 220, height: 305 },
-  { x: 1035, y: 350, width: 195, height: 305 },
-  { x: 300, y: 645, width: 295, height: 310 },
-  { x: 590, y: 645, width: 240, height: 310 },
-  { x: 825, y: 645, width: 225, height: 310 },
-  { x: 1045, y: 645, width: 185, height: 310 },
-  { x: 35, y: 955, width: 295, height: 320 },
-  { x: 330, y: 955, width: 290, height: 320 },
-  { x: 620, y: 955, width: 285, height: 320 },
-]
+export const LUCHI_POSES = Array.from({ length: 16 }, (_, index) =>
+  assetFor(`pose-${String(index).padStart(2, '0')}`),
+)
+
+export const LUCHI_PROPS = {
+  stethoscope: assetFor('prop-stethoscope'),
+  syringe: assetFor('prop-syringe'),
+  kit: assetFor('prop-kit'),
+  heart: assetFor('prop-heart'),
+  pill: assetFor('prop-pill'),
+  bandage: assetFor('prop-bandage'),
+  clipboard: assetFor('prop-clipboard'),
+}
+
+export function LuchiProp({ name, className, label = '' }) {
+  return (
+    <img
+      className={className}
+      src={LUCHI_PROPS[name]}
+      alt={label}
+      aria-hidden={label ? undefined : 'true'}
+      draggable="false"
+      decoding="async"
+    />
+  )
+}
 
 export default function LuchiSprite({ poseIndex = 0, className, label = 'Ilustración de Luchi' }) {
-  const safeIndex = poseIndex % LUCHI_POSES.length
-  const column = safeIndex % 4
-  const row = Math.floor(safeIndex / 4)
-  const style = {
-    backgroundImage: `url("${SPRITE_SHEET}")`,
-    backgroundPosition: `${column * (100 / 3)}% ${row * (100 / 3)}%`,
-  }
+  const safeIndex = ((poseIndex % LUCHI_POSES.length) + LUCHI_POSES.length) % LUCHI_POSES.length
 
   return (
-    <span
+    <img
       className={className}
-      style={style}
-      role="img"
-      aria-label={label}
+      src={LUCHI_POSES[safeIndex]}
+      alt={label}
+      draggable="false"
+      decoding="async"
     />
   )
 }

@@ -39,15 +39,17 @@ export default function ExpedienteCover({ onOpen }) {
       <section className="cover-folder" aria-labelledby="cover-title">
         <div className="cover-tab">LOVE CARE · ARCHIVO 001</div>
         <div className="cover-seal" aria-hidden="true">CONFIDENCIAL</div>
-        <div className="module-kicker">DOCUMENTACIÓN CLÍNICA · USO AUTORIZADO</div>
+        <div className="module-kicker">CLÍNICA LOVE CARE · DOCUMENTACIÓN CLÍNICA · USO AUTORIZADO</div>
         <div className="cover-mark" aria-hidden="true">♡</div>
         <h1 id="cover-title">EXPEDIENTE CLÍNICO<br />CONFIDENCIAL</h1>
         <div className="cover-number">EXPEDIENTE Nº 001</div>
 
         <dl className="cover-data">
           <div><dt>PACIENTE</dt><dd>PAULINA</dd></div>
-          <div><dt>RESPONSABLE</dt><dd>LUCHI</dd></div>
+          <div><dt>HISTORIA CLÍNICA N°</dt><dd>HC 001/2026</dd></div>
+          <div><dt>PROFESIONAL RESPONSABLE</dt><dd>LIC. LUCHI · ENFERMERÍA</dd></div>
           <div><dt>SERVICIO</dt><dd>CARDIOLOGÍA EMOCIONAL</dd></div>
+          <div><dt>COBERTURA</dt><dd>AMOR PLENO · PLAN SIEMPRE</dd></div>
           <div><dt>CLASIFICACIÓN</dt><dd>CONFIDENCIAL</dd></div>
           <div><dt>ESTADO</dt><dd>EN SEGUIMIENTO</dd></div>
           <div><dt>FECHA DE APERTURA</dt><dd>{EXPEDIENTE_OPEN_DATE}</dd></div>

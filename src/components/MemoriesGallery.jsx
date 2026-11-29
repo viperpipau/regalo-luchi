@@ -1,34 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './MemoriesGallery.css'
 
-const memories = [
-  'recuerdo-01.jpg',
-  'recuerdo-02.jpg',
-  'recuerdo-03.jpg',
-  'recuerdo-04.jpg',
-  'recuerdo-05.jpg',
-  'recuerdo-06.jpg',
-  'recuerdo-07.jpg',
-  'recuerdo-08.jpg',
-  'recuerdo-09.jpg',
-  'recuerdo-10.jpg',
-  'recuerdo-11.jpg',
-  'recuerdo-12.jpg',
-  'recuerdo-13.jpg',
-  'recuerdo-14.jpg',
-  'recuerdo-15.jpg',
-  'recuerdo-16.jpg',
-  'recuerdo-17.jpg',
-  'recuerdo-18.jpg',
-  'recuerdo-19.jpg',
-  'recuerdo-20.jpg',
-  'recuerdo-21.jpg',
-  'recuerdo-22.jpg',
-  'recuerdo-23.jpg',
-  'recuerdo-24.jpg',
-]
+const BASE = import.meta.env.BASE_URL
+const PHOTO_COUNT = 44
 
-const captions = [
+const photoCaptions = [
   'Mi lugar favorito: cerquita tuyo.',
   'Una sonrisa que quiero guardar.',
   'Así se siente estar en casa.',
@@ -53,110 +30,246 @@ const captions = [
   'Gracias por tantos momentos bonitos.',
   'Y que vengan muchos días como este.',
   'Te elijo en cada recuerdo.',
+  // Nuevas imágenes
+  'Control de rutina en la cocina: abrazo sin contraindicaciones.',
+  'Primer plano. Sonrisa en estado estable.',
+  'Selfie de alta: paciente sonriente y de buen humor.',
+  'Beso en la mejilla: dosis única, efecto prolongado.',
+  'Cielo del atardecer: temperatura ideal para quedarse.',
+  'Abrazo de a dos. Presión arterial: en calma.',
+  'Paseo en moto: casco puesto, corazón a mil.',
+  'Copiloto oficial, ruta sin apuro.',
+  'Tablero de mandos: 20 km/h de puro amor.',
+  'Otro atardecer sobre el manubrio.',
+  'Asomándote detrás de mi hombro, como siempre.',
+  'Mirada al horizonte y tu mano en mi hombro.',
+  'Abrazo desde atrás: tratamiento de primera línea.',
+  'Selfie en la moto, equipo completo.',
+  'Beso en el cuello: prescripción de la tarde.',
+  'Otro beso, mismo diagnóstico: enamoramiento.',
+  'Cabecita apoyada: reposo absoluto.',
+  'Mirada cómplice, sin necesidad de palabras.',
+  'Un beso más antes del alta.',
+  'Fotograma del archivo: beso junto a la puerta vieja.',
+]
+
+const videos = [
+  {
+    src: 'videos/video-01.mp4',
+    poster: 'videos/video-01.jpg',
+    caption: 'Registro en movimiento: beso en la cocina.',
+    duration: '0:07',
+  },
+  {
+    src: 'videos/video-02.mp4',
+    poster: 'videos/video-02.jpg',
+    caption: 'Registro en movimiento: beso junto a la puerta vieja.',
+    duration: '0:15',
+  },
+]
+
+const photos = Array.from({ length: PHOTO_COUNT }, (_, index) => ({
+  type: 'photo',
+  src: `fotos/recuerdos/recuerdo-${String(index + 1).padStart(2, '0')}.jpg`,
+  caption: photoCaptions[index],
+}))
+
+const studies = [
+  ...photos,
+  ...videos.map((video) => ({ type: 'video', ...video })),
+].map((study, index, all) => ({
+  ...study,
+  number: index + 1,
+  total: all.length,
+  code: `IMG-${String(index + 1).padStart(3, '0')}`,
+}))
+
+const FILTERS = [
+  { id: 'all', label: 'Todos', test: () => true },
+  { id: 'photo', label: 'Fotografías', test: (study) => study.type === 'photo' },
+  { id: 'video', label: 'Videos', test: (study) => study.type === 'video' },
 ]
 
 function MemoriesGallery() {
-  const [selectedIndex, setSelectedIndex] = useState(null)
+  const [filter, setFilter] = useState('all')
+  const [selected, setSelected] = useState(null)
+  const returnFocusRef = useRef(null)
+  const dialogRef = useRef(null)
+
+  const visible = useMemo(
+    () => studies.filter(FILTERS.find((item) => item.id === filter).test),
+    [filter],
+  )
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((item) => [item.id, studies.filter(item.test).length])),
+    [],
+  )
+
+  const open = (study, event) => {
+    returnFocusRef.current = event.currentTarget
+    setSelected(study.number)
+  }
+
+  const close = useCallback(() => {
+    setSelected(null)
+    returnFocusRef.current?.focus?.()
+  }, [])
+
+  const move = useCallback(
+    (direction) => {
+      setSelected((current) => {
+        if (current === null) return current
+        const position = visible.findIndex((study) => study.number === current)
+        const next = (Math.max(position, 0) + direction + visible.length) % visible.length
+        return visible[next].number
+      })
+    },
+    [visible],
+  )
 
   useEffect(() => {
-    if (selectedIndex === null) return undefined
+    if (selected === null) return undefined
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedIndex(null)
-      if (event.key === 'ArrowLeft') {
-        setSelectedIndex((current) => (current - 1 + memories.length) % memories.length)
-      }
-      if (event.key === 'ArrowRight') {
-        setSelectedIndex((current) => (current + 1) % memories.length)
-      }
+      if (event.key === 'Escape') close()
+      if (event.key === 'ArrowLeft') move(-1)
+      if (event.key === 'ArrowRight') move(1)
     }
 
     window.addEventListener('keydown', handleKeyDown)
+    dialogRef.current?.focus()
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedIndex])
+  }, [selected, close, move])
 
-  const movePhoto = (direction) => {
-    setSelectedIndex((current) => (current + direction + memories.length) % memories.length)
-  }
-
-  const selectedPhoto = selectedIndex === null ? null : memories[selectedIndex]
+  const current = selected === null ? null : studies[selected - 1]
+  const position = current ? visible.findIndex((study) => study.number === current.number) : -1
 
   return (
     <section className="module memories-section" id="recuerdos">
       <div className="memories-heading">
-        <span className="memories-kicker">NUESTRO PEQUEÑO UNIVERSO · 24 RECUERDOS</span>
-        <h2>Un álbum de nosotros <span>♡</span></h2>
+        <span className="memories-kicker">
+          ARCHIVO DE IMÁGENES · {PHOTO_COUNT} FOTOGRAFÍAS · {videos.length} VIDEOS
+        </span>
+        <h2>Registro fotográfico del paciente</h2>
         <p>
-          Cada foto guarda un pedacito de lo feliz que me hace compartir la vida con vos.
-          Gracias por ser mi lugar favorito, Luchi.
+          Cada imagen guarda un pedacito de lo feliz que me hace compartir la vida con vos.
+          Estudios archivados con cariño, para revisar cuantas veces haga falta.
         </p>
       </div>
 
-      <div className="memories-grid">
-        {memories.map((photo, index) => (
+      <div className="memories-toolbar" role="group" aria-label="Filtrar estudios">
+        {FILTERS.map((item) => (
           <button
-            className="memory-card"
-            key={photo}
+            key={item.id}
             type="button"
-            onClick={() => setSelectedIndex(index)}
-            aria-label={`Abrir recuerdo ${index + 1}: ${captions[index]}`}
+            className={filter === item.id ? 'is-active' : ''}
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
           >
-            <img
-              src={`${import.meta.env.BASE_URL}fotos/recuerdos/${photo}`}
-              alt={`Recuerdo juntos ${index + 1}`}
-              loading="lazy"
-            />
-            <span className="memory-caption">{captions[index]}</span>
-            <span className="memory-heart" aria-hidden="true">♡</span>
+            {item.label} <span>{counts[item.id]}</span>
           </button>
         ))}
       </div>
 
-      <p className="memories-signoff">Mi parte favorita de cada día sigue siendo vos. <span>♥</span></p>
+      <div className="memories-grid">
+        {visible.map((study) => (
+          <button
+            className={`memory-card memory-card--${study.type}`}
+            key={study.code}
+            type="button"
+            onClick={(event) => open(study, event)}
+            aria-label={`Abrir ${study.type === 'video' ? 'video' : 'imagen'} ${study.number}: ${study.caption}`}
+          >
+            <img
+              src={`${BASE}${study.type === 'video' ? study.poster : study.src}`}
+              alt={study.caption}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="memory-tag memory-tag--tl">PAULINA · HC 001</span>
+            <span className="memory-tag memory-tag--tr">{study.code}</span>
+            {study.type === 'video' && (
+              <span className="memory-play" aria-hidden="true">
+                ▶ <b>{study.duration}</b>
+              </span>
+            )}
+            <span className="memory-caption">
+              <i>HALLAZGO</i>
+              {study.caption}
+            </span>
+          </button>
+        ))}
+      </div>
 
-      {selectedPhoto && (
+      <p className="memories-signoff">
+        Observación final: mi parte favorita de cada día sigue siendo vos. <span>♥</span>
+      </p>
+
+      {current && createPortal(
         <div
           className="memory-lightbox"
           role="presentation"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setSelectedIndex(null)
+            if (event.target === event.currentTarget) close()
           }}
         >
-          <section className="memory-viewer" role="dialog" aria-modal="true" aria-label="Foto del álbum">
-            <button
-              className="memory-close"
-              type="button"
-              onClick={() => setSelectedIndex(null)}
-              aria-label="Cerrar foto"
-            >
-              ×
-            </button>
-            <button
-              className="memory-arrow memory-arrow-left"
-              type="button"
-              onClick={() => movePhoto(-1)}
-              aria-label="Foto anterior"
-            >
-              ‹
-            </button>
-            <img
-              src={`${import.meta.env.BASE_URL}fotos/recuerdos/${selectedPhoto}`}
-              alt={`Recuerdo juntos ${selectedIndex + 1}`}
-            />
-            <button
-              className="memory-arrow memory-arrow-right"
-              type="button"
-              onClick={() => movePhoto(1)}
-              aria-label="Foto siguiente"
-            >
-              ›
-            </button>
-            <p>{captions[selectedIndex]}</p>
-            <span className="memory-counter">
-              {String(selectedIndex + 1).padStart(2, '0')} / {String(memories.length).padStart(2, '0')}
-            </span>
+          <section
+            className="memory-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Visor de imágenes"
+            tabIndex={-1}
+            ref={dialogRef}
+          >
+            <header className="memory-viewer__bar">
+              <span>VISOR DE IMÁGENES · PAULINA · HC 001/2026</span>
+              <b>
+                {current.code} · {String(position + 1).padStart(2, '0')} / {String(visible.length).padStart(2, '0')}
+              </b>
+              <button className="memory-close" type="button" onClick={close} aria-label="Cerrar visor">
+                ×
+              </button>
+            </header>
+
+            <div className="memory-viewer__stage">
+              <button
+                className="memory-arrow memory-arrow-left"
+                type="button"
+                onClick={() => move(-1)}
+                aria-label="Imagen anterior"
+              >
+                ‹
+              </button>
+              {current.type === 'video' ? (
+                <video
+                  key={current.src}
+                  src={`${BASE}${current.src}`}
+                  poster={`${BASE}${current.poster}`}
+                  controls
+                  playsInline
+                  autoPlay
+                  loop
+                />
+              ) : (
+                <img key={current.src} src={`${BASE}${current.src}`} alt={current.caption} />
+              )}
+              <button
+                className="memory-arrow memory-arrow-right"
+                type="button"
+                onClick={() => move(1)}
+                aria-label="Imagen siguiente"
+              >
+                ›
+              </button>
+            </div>
+
+            <div className="memory-viewer__info">
+              <span>HALLAZGO</span>
+              <p>{current.caption}</p>
+            </div>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   )

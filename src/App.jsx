@@ -16,6 +16,10 @@ import NursingHub from './components/nursing/NursingHub'
 import MemoriesGallery from './components/MemoriesGallery'
 import NursingCelebration from './components/NursingCelebration'
 import { songs } from './data/songs'
+import ClinicLetterhead from './components/clinic/ClinicLetterhead'
+import PatientBanner from './components/clinic/PatientBanner'
+import ClinicFooter from './components/clinic/ClinicFooter'
+import './clinic.css'
 
 const LETTER = `
 Después de todo lo que viví, después de los días difíciles,
@@ -430,20 +434,9 @@ function App() {
       <div className="floating f4">♡</div>
       <div className="floating f5">✧</div>
 
-      <header className="topbar">
-        <div className="logo">
-          <span>♡</span>
-          <div>
-            <strong>LOVE CARE</strong>
-            <small>PRIVATE CASE FILE</small>
-          </div>
-        </div>
+      <ClinicLetterhead onShowCover={showCover} />
 
-        <div className="topbar-actions">
-          <button type="button" className="cover-return" onClick={showCover}>VER CARÁTULA</button>
-          <div className="case-number">CASO Nº 001</div>
-        </div>
-      </header>
+      <PatientBanner />
 
       <aside className="nursing-banner" aria-label="Celebración del Día de la Enfermería">
         <div className="nursing-banner__text">
@@ -1315,7 +1308,7 @@ function App() {
 
       {step >= 1 && <Expediente002 />}
 
-        <footer>Hecho a mano con código, amor y un poquito de locura. ♡</footer>
+        <ClinicFooter />
       </div>
       <NursingCelebration
         open={nursingCelebrationOpen}
