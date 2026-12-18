@@ -496,3 +496,92 @@
     background-size: 140px 140px, 140px 140px, auto;
   }
 }
+
+.exp002-baires {
+  box-sizing: border-box;
+  width: min(920px, 100%);
+  margin: 38px auto 30px;
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(164, 71, 162, .12), transparent 34%),
+    linear-gradient(145deg, rgba(37, 39, 49, .92), rgba(22, 25, 33, .96));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .2);
+  text-align: left;
+}
+
+.exp002-baires-heading {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 22px;
+}
+
+.exp002-baires-stamp {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border: 1px solid rgba(228, 163, 183, .6);
+  border-radius: 50%;
+  color: #e8a7bc;
+  transform: rotate(-9deg);
+}
+
+.exp002-baires-stamp span,
+.exp002-baires-stamp b,
+.exp002-baires-kicker,
+.exp002-baires-photo figcaption span,
+.exp002-baires-film figcaption {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.exp002-baires-stamp b { color: #f0c4d2; }
+.exp002-baires-kicker { margin: 0 0 7px; color: #d78da5; }
+.exp002-baires-heading h3 { margin: 0; color: #f5e8ed; font: 500 clamp(22px, 3.8vw, 32px)/1.13 Georgia, serif; letter-spacing: -.5px; }
+.exp002-baires-heading h3 em { color: #eaa6ba; font-weight: 400; }
+.exp002-baires-intro { grid-column: 2; max-width: 590px; margin: 2px 0 0; color: #bcc1cb; font-size: 12px; line-height: 1.75; }
+
+.exp002-baires-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.exp002-baires-film,
+.exp002-baires-photo { min-width: 0; margin: 0; }
+.exp002-baires-film { padding: 8px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 13px; background: rgba(8, 10, 15, .55); }
+.exp002-baires-film video { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; background: #08090d; object-fit: cover; }
+.exp002-baires-film figcaption { display: flex; justify-content: space-between; gap: 10px; padding: 11px 3px 3px; color: #dfb5c3; font-size: 7px; letter-spacing: .7px; }
+.exp002-baires-film figcaption span:last-child { color: #a9b7c5; white-space: nowrap; }
+.exp002-baires-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.exp002-baires-photo { padding: 6px 6px 8px; border: 1px solid rgba(255, 255, 255, .17); border-radius: 4px; background: #f8f2ed; box-shadow: 0 7px 17px rgba(0, 0, 0, .2); }
+.exp002-baires-photo:nth-child(odd) { transform: rotate(-1.3deg); }
+.exp002-baires-photo:nth-child(even) { transform: rotate(1.2deg); }
+.exp002-baires-photo img { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 2px; background: #d4d0d0; object-fit: cover; }
+.exp002-baires-photo figcaption { display: grid; gap: 4px; padding: 7px 2px 0; color: #54454a; font: 11px/1.35 Georgia, serif; }
+.exp002-baires-photo figcaption span { color: #ab7080; font: 700 7px/1.2 "DM Sans", sans-serif; letter-spacing: .8px; }
+.exp002-baires-note { margin: 20px 0 0; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, .11); color: #bec3cd; font: italic 14px/1.6 Georgia, serif; text-align: center; }
+.exp002-baires-note b { color: #f0b3c5; font-weight: 500; }
+
+@media (max-width: 680px) {
+  .exp002-baires-layout { grid-template-columns: 1fr; }
+  .exp002-baires-film video { aspect-ratio: 16 / 9; }
+  .exp002-baires-photos { gap: 12px; }
+}
+
+@media (max-width: 420px) {
+  .exp002-baires-heading { grid-template-columns: 44px minmax(0, 1fr); column-gap: 11px; }
+  .exp002-baires-stamp { width: 42px; height: 42px; }
+  .exp002-baires-stamp span { font-size: 6px; }
+  .exp002-baires-stamp b { font-size: 7px; }
+  .exp002-baires-film figcaption { flex-direction: column; gap: 5px; }
+  .exp002-baires-photo figcaption { font-size: 10px; }
+}

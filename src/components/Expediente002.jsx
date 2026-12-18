@@ -5,6 +5,13 @@ import './expediente/Expediente002.css'
 const STORAGE_KEY = 'expediente002_nurse_challenge'
 const MESSAGE = 'No importa que todo haya salido mal, siempre vas a ser el mejor y nadie lo puede negar ♥️'
 const MESSAGE_CHARACTERS = Array.from(MESSAGE)
+const BASE = import.meta.env.BASE_URL
+const BAIRES_MEMORIES = [
+  { src: 'IMG-20261209-WA0077.jpeg', caption: 'Mi lugar favorito no aparece en el mapa.' },
+  { src: 'IMG-20261210-WA0002.jpg', caption: 'La noche se quedó mirando.' },
+  { src: 'IMG-20261210-WA0008.jpg', caption: 'Un beso en mitad de la ciudad.' },
+  { src: 'IMG-20261210-WA0020.jpg', caption: 'Bajo el cielo de Baires, cerquita tuyo.' },
+]
 
 function freshProgress() {
   return {
@@ -330,6 +337,43 @@ export default function Expediente002() {
               <div className="exp002-robot-speech" aria-live="polite"><span>{MESSAGE_CHARACTERS.slice(0, typedCharacters).join('')}</span>{typedCharacters < MESSAGE_CHARACTERS.length && <i aria-hidden="true" />}</div>
               <p className="exp002-romantic-copy">Porque hay cosas que ningún examen puede medir. Y una de ellas es lo especial que podés llegar a ser para alguien.</p>
               <div className="exp002-closure">Expediente 002: <b>CERRADO.</b><br />Reconocimiento otorgado: <b>ENFERMERO FAVORITO.</b><br />Motivo: ser irreemplazable. ♡</div>
+              <aside className="exp002-baires" aria-labelledby="exp002-baires-title">
+                <div className="exp002-baires-heading">
+                  <div className="exp002-baires-stamp" aria-hidden="true"><span>ANEXO</span><b>002—BA</b></div>
+                  <div>
+                    <p className="exp002-baires-kicker">ARCHIVO SENTIMENTAL · BUENOS AIRES</p>
+                    <h3 id="exp002-baires-title">La ciudad fue testigo.<br /><em>Nosotros, la historia.</em></h3>
+                  </div>
+                  <p className="exp002-baires-intro">Unas postales para volver a esa escapada con Lulo: luces, abrazos y ese lugarcito que encontramos siempre, estemos donde estemos.</p>
+                </div>
+                <div className="exp002-baires-layout">
+                  <figure className="exp002-baires-film">
+                    <video
+                      src={`${BASE}videos/expediente-baires.mp4`}
+                      poster={`${BASE}fotos/viaje a baires/IMG-20261210-WA0008.jpg`}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label="Video romántico del viaje a Buenos Aires"
+                    />
+                    <figcaption><span>REGISTRO EN MOVIMIENTO · LULO &amp; YO</span><span>PLAY CUANDO QUIERAS ♡</span></figcaption>
+                  </figure>
+                  <div className="exp002-baires-photos" aria-label="Fotos del viaje a Buenos Aires">
+                    {BAIRES_MEMORIES.map((memory, index) => (
+                      <figure className="exp002-baires-photo" key={memory.src}>
+                        <img
+                          src={`${BASE}fotos/viaje a baires/${memory.src}`}
+                          alt={memory.caption}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <figcaption><span>POSTAL 0{index + 1}</span>{memory.caption}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+                <p className="exp002-baires-note">Informe final: <b>la mejor parte del viaje fue compartirlo con vos.</b> ♡</p>
+              </aside>
               <button type="button" className={`exp002-medal-button ${progress.medalReceived ? 'has-received' : ''}`} onClick={receiveMedal}>{progress.medalReceived ? '¡MEDALLA RECIBIDA! 🏅' : 'RECIBIR MI MEDALLA 🏅'}</button>
               {celebrating && <div className="exp002-heart-rain" aria-hidden="true">{randomHearts.map((heart) => <span key={heart.id} style={{ left: heart.left, animationDelay: heart.delay, fontSize: heart.size }}>♥</span>)}</div>}
               {progress.medalReceived && <p className="exp002-celebration-message" role="status">RECONOCIMIENTO OTORGADO · ENFERMERO FAVORITO ♡</p>}
